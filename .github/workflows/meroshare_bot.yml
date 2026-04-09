@@ -1,0 +1,78 @@
+name: MeroShare IPO Bot
+
+on:
+  schedule:
+    - cron: "0 6 */5 * *"   # every 5 days at 06:00 UTC (11:45 AM NPT)
+  workflow_dispatch:          # manual trigger from GitHub UI
+
+concurrency:
+  group: meroshare-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    name: Run MeroShare IPO Bot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Playwright browsers
+        run: playwright install chromium --with-deps
+
+      - name: Ensure state directory exists
+        run: mkdir -p state
+
+      - name: Run MeroShare bot
+        env:
+          # MeroShare credentials
+          DP_ID:            ${{ secrets.DP_ID }}
+          MEROSHARE_USERNAME: ${{ secrets.MEROSHARE_USERNAME }}
+          PASSWORD:         ${{ secrets.PASSWORD }}
+          CRN_NUMBER:       ${{ secrets.CRN_NUMBER }}
+          TRANSACTION_PIN:  ${{ secrets.TRANSACTION_PIN }}
+          APPLIED_KITTA:    ${{ secrets.APPLIED_KITTA }}
+          # Email notification
+          SENDER_EMAIL:     ${{ secrets.SENDER_EMAIL }}
+          SENDER_APP_PASS:  ${{ secrets.SENDER_APP_PASS }}
+          RECEIVER_EMAIL:   ${{ secrets.RECEIVER_EMAIL }}
+          # Runtime
+          HEADLESS: "true"
+        run: python main.py
+
+      - name: Commit updated state file
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add state/applied_ipos.json
+          if git diff --staged --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "chore: update applied_ipos.json [skip ci]"
+            git push
+          fi
+
+      - name: Upload debug screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-screenshots
+          path: "debug_*.png"
+          retention-days: 7
+          if-no-files-found: ignore
