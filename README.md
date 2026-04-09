@@ -1,11 +1,11 @@
-# 🤖 MeroShare IPO Bot
+#  MeroShare IPO Bot
 
 An automated Playwright bot that monitors and applies for **Ordinary Share IPOs** on [MeroShare](https://meroshare.cdsc.com.np/).
 The bot is designed to run locally or as a scheduled GitHub Actions workflow.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 .github/
@@ -60,7 +60,7 @@ Set `HEADLESS=false` in `.env` to watch the browser while debugging.
 
 ---
 
-## 🔐 GitHub Actions Setup
+##  GitHub Actions Setup
 
 ### Step 1: Push the repo to GitHub
 
@@ -99,7 +99,7 @@ In GitHub, go to **Actions → MeroShare IPO Bot → Run workflow**.
 
 ---
 
-## 📅 Schedule
+##  Schedule
 
 The workflow is configured to run automatically every 5 days at 06:00 UTC.
 
@@ -111,7 +111,7 @@ To change the schedule, edit `.github/workflows/meroshare_bot.yml`:
 
 ---
 
-## ✉️ Email Notifications
+## Email Notifications
 
 The bot sends a summary email via Gmail after each run.
 
@@ -125,7 +125,7 @@ Example report lines:
 
 ---
 
-## 🛡️ Features
+##  Features
 
 | Feature                  | Implementation                                         |
 |--------------------------|--------------------------------------------------------|
@@ -138,7 +138,7 @@ Example report lines:
 
 ---
 
-## ⚠️ Notes
+##  Notes
 
 - This bot is intended for educational use only.
 - Use it responsibly and in accordance with CDSC/MeroShare's terms of service.
